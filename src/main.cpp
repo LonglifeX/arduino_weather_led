@@ -18,15 +18,13 @@ const char API_HOST[] = "api.open-meteo.com";
 const char API_PATH[] =
     "/v1/forecast"
     "?latitude=" LATITUDE "&longitude=" LONGITUDE
-    "&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code"
+    "&current=temperature_2m,weather_code"
     "&timezone=auto";
 
 WiFiClient       client;
 ArduinoLEDMatrix matrix;
 
 float temperature = 0.0f;
-int   humidity    = 0;
-float windSpeed   = 0.0f;
 unsigned long lastFetch = 0;
 
 void connectWifi() {
@@ -75,12 +73,8 @@ void fetchWeather() {
 
     JsonObject cur = doc["current"];
     temperature = cur["temperature_2m"].as<float>();
-    humidity    = cur["relative_humidity_2m"].as<int>();
-    windSpeed   = cur["wind_speed_10m"].as<float>();
 
     Serial.print("Temperature:  "); Serial.print(temperature); Serial.println(" °C");
-    Serial.print("Humidity:     "); Serial.print(humidity);    Serial.println(" %");
-    Serial.print("Wind speed:   "); Serial.print(windSpeed);   Serial.println(" km/h");
 }
 
 // ── LED Matrix ──────────────────────────────────────────────────────────────
@@ -156,22 +150,11 @@ void scrollText(const char* text) {
 
 void showWeatherDisplay() {
     char buf[16];
-    char tmp[8];
 
     showCloud(CLOUD_DURATION_MS);
-    // Temperature, e.g. "18.5C"
-    dtostrf(temperature, 1, 1, tmp);
-    snprintf(buf, sizeof(buf), "%sC", tmp);
+    // Temperature as integer, e.g. "19C"
+    snprintf(buf, sizeof(buf), "%d C", (int)lroundf(temperature));
     scrollText(buf);
-
-    // Humidity, e.g. "65%"
-    snprintf(buf, sizeof(buf), "%d%%", humidity);
-    scrollText(buf);
-
-    // Wind speed, e.g. "12km/h"
-    snprintf(buf, sizeof(buf), "%dkm/h", (int)lroundf(windSpeed));
-    scrollText(buf);
-
 }
 
 void setup() {
