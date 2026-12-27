@@ -7,10 +7,10 @@
 #include "location_config.h"
 
 #define FETCH_INTERVAL_MS (15UL * 60UL * 1000UL)
-#define CLOUD_DURATION_MS  5000UL
+#define CLOUD_DURATION_MS  10000UL
 #define CLOUD_FRAME_MS      400UL
 #define CLOUD_FRAMES           4
-#define BOLT_DURATION_MS    3000UL
+#define BOLT_DURATION_MS    5000UL
 
 char ssid[] = SECRET_SSID;
 char pass[] = SECRET_PASS;
@@ -195,7 +195,7 @@ void scrollText(const char* text) {
     matrix.print(text);
     matrix.endText();
     matrix.endDraw();
-    delay(3000);
+    delay(5000);
 
     matrix.beginDraw();
     matrix.stroke(0xFFFFFFFF);
